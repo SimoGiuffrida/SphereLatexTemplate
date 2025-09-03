@@ -1,0 +1,109 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%           SPHERE - Premium Template           %
+%         Author: Your Name / SphereLab         %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[12pt]{article}
+
+%------------------ PACKAGES ----------------------
+\usepackage[a4paper, margin=2.5cm]{geometry} % Page size
+\usepackage{graphicx}   % Images
+\usepackage{fontspec}   % Custom fonts (use with XeLaTeX or LuaLaTeX)
+\usepackage[table]{xcolor}    % Custom colors, with table support
+\usepackage{titlesec}   % Section formatting
+\usepackage{fancyhdr}   % Header/footer
+\usepackage{enumitem}   % Better lists
+\usepackage{hyperref}   % Clickable links
+\usepackage{lipsum}     % Dummy text
+\usepackage{eso-pic}    % For background images
+\usepackage{booktabs}   % For professional tables
+\usepackage{ragged2e}   % For better text alignment in tables
+\usepackage{transparent} % For transparent images
+\usepackage{tabularx}
+
+%------------------ COLORS ------------------------
+\definecolor{spherepurple}{HTML}{5e17eb}
+\definecolor{sphereviolaleggero}{HTML}{a981f8}
+\definecolor{lightgray}{gray}{0.4}
+
+%------------------ FONT SETUP --------------------
+% Requires the "Inter" font family to be installed on your system
+%------------------ FONT SETUP --------------------
+% Requires the "Inter" font family to be installed on your system
+\setmainfont{Inter}[
+  Extension = .otf, % o .ttf a seconda del formato dei file
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-Italic,
+  BoldItalicFont = *-BoldItalic
+]
+
+%------------------ TITLE FORMATTING --------------
+\titleformat{\section}{\Large\bfseries\color{spherepurple}}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{}{0em}{} % Corrected for subsection
+\titleformat{\subsubsection}{\bfseries\color{black}}{}{0em}{}   % Corrected for subsubsection
+
+%------------------ HEADER & FOOTER ---------------
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt} % Fixes the fancyhdr warning
+\rhead{\textcolor{lightgray}{\textit{Sphere \textcolor{sphereviolaleggero}{Lab}}}}
+\lhead{\textcolor{lightgray}{\textit{\leftmark}}}
+\cfoot{\thepage}
+
+%------------------ DOCUMENT ----------------------
+\begin{document}
+
+%------------------ COVER PAGE --------------------
+\begin{titlepage}
+\AddToShipoutPictureBG*{%
+    \put(-210,-350){%
+        \parbox[b][\paperheight]{\paperwidth}{%
+            \vfill
+            \centering
+            \texttransparent{0.1}{\includegraphics[]{sfondo.png}}%
+            \vfill
+        }%
+    }%
+}
+
+    \centering
+    % Logos in collaborazione
+    \vspace*{1.5cm}
+    
+    \begin{minipage}[c]{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{logo.png}
+    \end{minipage}%
+    \begin{minipage}[c]{0.2\textwidth}
+        \centering
+        {\Huge $\times$}
+    \end{minipage}%
+    \begin{minipage}[c]{0.3\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{acus.png}
+    \end{minipage}
+    
+    \vspace{2cm} % Spazio dopo i loghi
+    
+    {\Huge \textcolor{black}{Sphere }\textcolor{spherepurple}{Lab}} \\[0.5cm]
+    {\Large\itshape \textbf{Curatori di successi}}\\[3cm]
+
+    \vspace{1.5cm}
+    {\LARGE\bfseries \textcolor{spherepurple}{Bandi Lab}} \\[0.5cm]
+    {\Large per \textit{Acus}} \\[1.5cm]
+
+    {\large 1 Settembre 2025} \\[0.5cm]
+    \vfill
+    {\textcolor{lightgray}{\small Documento creato da Sphere\textcolor{spherepurple}{Lab}}}
+\end{titlepage}
+
+%------------------ TABLE OF CONTENTS -------------
+\tableofcontents
+\thispagestyle{empty}
+\newpage
+
+%------------------ SECTION EXAMPLE ---------------
+\input{Prova.tex}
+
+\end{document}

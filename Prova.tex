@@ -1,0 +1,73 @@
+\section{Evaluation}
+
+L'implementazione del sistema di valutazione è stata progettata per fornire un'analisi multidimensionale e rigorosa delle performance del classificatore, andando oltre la semplice accuratezza. L'obiettivo è misurare non solo l'efficacia del modello nel riconoscere le minacce, ma anche la sua affidabilità e la sua capacità di generalizzare in scenari operativi realistici. Il processo è stato suddiviso in due fasi principali: una valutazione quantitativa sul set di validazione e un test di generalizzazione su dati completamente nuovi e mai visti prima.
+
+\subsection{Valutazione sul Set di Validazione}
+
+La valutazione principale viene eseguita all'interno della funzione \texttt{train\_and\_evaluate}, che per prima cosa carica il modello con le migliori performance ottenute durante il training, salvato nel file \texttt{best\_icephishing\_model.pth}.
+
+Il modello viene quindi testato sul set di validazione. È fondamentale sottolineare che questo set è stato creato utilizzando \texttt{GroupShuffleSplit} di Scikit-learn, come implementato nello script. Questa scelta garantisce che tutte le transazioni di un singolo utente (\texttt{from\_address}) siano contenute interamente o nel training set o nel validation set, prevenendo così il \textit{data leakage} di entità e assicurando una stima più onesta e affidabile della capacità di generalizzazione del modello.
+
+Una volta ottenute le predizioni sul set di validazione, il sistema calcola un insieme completo di metriche utilizzando \texttt{sklearn.metrics}:
+\begin{itemize}
+    \item \textbf{Accuracy}: La proporzione generale di classificazioni corrette.
+    \item \textbf{Precision}: La percentuale di transazioni classificate come malevole che lo erano effettivamente.
+    \item \textbf{Recall}: La percentuale di transazioni malevole reali che il modello è stato in grado di identificare. Questa è la metrica più critica per la sicurezza dell'utente.
+    \item \textbf{F1-Score}: La media armonica tra Precision e Recall, che fornisce una misura bilanciata delle performance.
+\end{itemize}
+
+I risultati di queste metriche vengono stampati a console per un'analisi immediata.
+
+\begin{minted}[caption={Calcolo delle metriche di valutazione.},label={eval-metrics}]{python}
+# Estratto dalla funzione train_and_evaluate()
+accuracy = accuracy_score(all_labels, all_predictions)
+precision = precision_score(all_labels, all_predictions, zero_division=0)
+recall = recall_score(all_labels, all_predictions, zero_division=0)
+f1 = f1_score(all_labels, all_predictions, zero_division=0)
+cm = confusion_matrix(all_labels, all_predictions, labels=[0, 1])
+
+print(f" - Accuracy: {accuracy:.4f}")
+print(f" - Precision: {precision:.4f}")
+print(f" - Recall: {recall:.4f}")
+print(f" - F1-Score: {f1:.4f}")
+\end{minted}
+
+Per un'analisi più intuitiva degli errori, viene generata e visualizzata una \textbf{matrice di confusione} tramite la funzione \texttt{plot\_confusion\_matrix}, che utilizza le librerie \texttt{matplotlib} e \texttt{seaborn}. Questa visualizzazione è essenziale per comprendere la distribuzione degli errori del modello, distinguendo chiaramente tra \textit{Falsi Positivi} (allarmi inutili per l'utente) e \textit{Falsi Negativi} (minacce non rilevate), che rappresentano il rischio maggiore.
+
+\subsection{Test di Generalizzazione su Dati Benigni Inediti}
+
+Per certificare l'affidabilità del modello in uno scenario reale, è stato implementato un secondo test di valutazione, contenuto nello snippet finale dello script \texttt{TesiMagistrale\_Final.py}. Questo test ha lo scopo di misurare la capacità del modello di generalizzare su dati benigni completamente inediti, valutando in particolare la sua propensione a generare falsi positivi.
+
+La metodologia, implementata nella funzione \texttt{evaluate\_on\_new\_benign\_data}, consiste nel testare il modello su transazioni provenienti da smart contract noti, legittimi e ad alto volume di traffico, deliberatamente esclusi dal processo di training e validazione. I contratti selezionati per questo \textit{stress test} includono:
+\begin{itemize}
+    \item Uniswap V2 Router
+    \item WETH9 (Wrapped Ether)
+    \item USDC (USD Coin)
+    \item Aave Lending Pool
+\end{itemize}
+
+Lo script esegue i seguenti passaggi:
+\begin{enumerate}
+    \item \textbf{Raccolta Dati}: Per ciascun contratto, vengono recuperate le transazioni recenti di un numero limitato di utenti.
+    \item \textbf{Preprocessing Live}: Ogni sequenza di transazioni viene processata al momento utilizzando la stessa pipeline del training: l'embedding testuale viene generato dal modello \texttt{HybridModel} (che contiene CodeBERT) e le feature numeriche vengono estratte con \texttt{robust\_feature\_extraction}.
+    \item \textbf{Inferenza}: I dati processati vengono passati al modello \texttt{ClassifierOnlyModel} addestrato per ottenere una predizione.
+    \item \textbf{Calcolo Performance}: Il sistema calcola l'accuratezza del modello su questi nuovi dati, contando quante transazioni benigne sono state erroneamente classificate come malevole (Falsi Positivi) e fornendo un link Etherscan per un'ispezione manuale degli errori.
+\end{enumerate}
+
+\begin{minted}[caption={Snippet per il test di generalizzazione su dati nuovi.},label={generalization-test}]{python}
+# Snippet di valutazione su dati nuovi
+NEW_BENIGN_CONTRACTS = {
+    "Uniswap V2 Router": "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",
+    "WETH9": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "USDC": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "Aave Lending Pool": "0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9"
+}
+
+# ... logica di evaluate_on_new_benign_data ...
+
+accuracy = (correct_predictions / total_samples) * 100
+print(f" Accuratezza su Dati Benigni Nuovi: {accuracy:.2f}%")
+\end{minted}
+
+Questo test finale è cruciale perché simula l'esposizione del modello a interazioni DeFi comuni e legittime, fornendo una misura concreta della sua robustezza e affidabilità nel mondo reale, dove evitare falsi allarmi è quasi tanto importante quanto identificare le vere minacce.
+
